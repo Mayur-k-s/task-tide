@@ -165,6 +165,14 @@ function DueDate({ task }: { task: Task }) {
   );
 }
 
+function isOverdueTask(task: Task): boolean {
+  return Boolean(
+    task.due_on
+      && !isFinalTaskStatus(task.status)
+      && dayjs(task.due_on).isBefore(dayjs(), 'day'),
+  );
+}
+
 function TaskSearchInput({
   value,
   setFilter,
@@ -228,6 +236,7 @@ export function TasksPage() {
   });
   const tasks = data?.pages.flatMap((page) => page.data) ?? [];
   const total = data?.pages[0]?.meta.total ?? tasks.length;
+  const overdueCount = tasks.filter(isOverdueTask).length;
   const urlText = `${location.pathname}${location.search}`;
   const priorityCount = filters.priority.length;
   const assigneeLabel = filters.assignee ? 'Assignee (1)' : 'Assignee';
@@ -254,6 +263,9 @@ export function TasksPage() {
         <Stack gap={4}>
           <Title order={1} size="h2" className={classes.pageTitle}>Tasks</Title>
           <Text className={classes.pageSubtitle}>Filters are saved in the URL, so you can share this view.</Text>
+          <Text size="sm" c="red" aria-live="polite">
+            Overdue tasks: {overdueCount}
+          </Text>
         </Stack>
         <Button component={Link} to="/tasks/new" leftSection={<PlusIcon />} className={classes.newTaskButton}>New task</Button>
       </Group>

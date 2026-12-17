@@ -376,3 +376,19 @@ What I kept and what I changed:
 - **Live verification still needed:** No browser runner or authenticated session is available here, so Board/Dashboard/People navigation, sidebar clearing, toolbar synchronization, filter preservation, refresh, and exact visual button dimensions were not exercised in a browser.
 - **Verification:** `npm run build` passed; Vite emitted its advisory that the minified JS bundle exceeds 500 kB. `npm run lint` passed. `git diff --check` passed.
 - **Trap planted:** None.
+
+#### Session 18 — 2026-12-17
+
+**1. Complete core Tasks list and task detail slices**
+- **Intern asked:** Implement the `/tasks` slice including URL-backed filtering/search, pagination, and an overdue count, plus the `/tasks/new` and `/tasks/:id` slice with validation, inline 422 errors, editing, and deletion.
+- **Intern's plan:** Keep existing URL filters, pagination, form validation, and edit flow. Add an overdue count derived from the tasks currently loaded for the active filters, then replace the `/tasks/:id` placeholder with a real detail view and confirmed delete flow.
+- **What I found:** The Tasks page already had URL filters/search, cursor-based Load more, task rows, and the overdue date label. The create/edit form already trimmed and required titles, mapped 422 field errors, loaded an existing task, and saved updates. The `/tasks/:id` route was still a placeholder.
+- **What I changed:** Added an overdue count to the Tasks page header, derived from loaded tasks using the same rule as its overdue date label (due before today and not Done). Replaced the detail placeholder with a `getTask` query, loading/error/retry states, task details, links to edit and the task list, and read-only messaging. Added a delete confirmation modal that calls `deleteTask`, keeps API errors visible in the modal, and on success invalidates task lists, removes the task detail cache, and returns to `/tasks`.
+- **Concepts:** Derived list data, React Query detail caching, mutation success/error handling, invalidation, accessible confirmation flow, API error messaging.
+- **Intern's decision:** The displayed overdue count follows the active filters and counts tasks loaded so far; it increases as additional pages are loaded. This avoids requesting every cursor page just to calculate a count.
+- **Intern explained back:** Explained that the detail route had been a placeholder and that the overdue count is based on currently loaded matching rows.
+- **Questions they asked:** None.
+- **Evidence:** Source inspection confirms `/tasks/:id` is routed to `TaskDetailPage`; the page calls `getTask(id)`, uses the existing edit route, and only offers edit/delete for tasks not marked read-only. The Tasks page derives the overdue count from the same date/status rule used to render overdue dates.
+- **Live verification still needed:** No browser/device runner or authenticated GoREST session is available here, so task detail rendering, API delete behavior, and successful/failing delete interactions were not exercised live.
+- **Verification:** `npm run build` passed; Vite emitted its advisory that the minified JS bundle exceeds 500 kB. `npm run lint` passed. `git diff --check` passed.
+- **Trap planted:** None.
